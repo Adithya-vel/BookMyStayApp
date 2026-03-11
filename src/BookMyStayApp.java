@@ -1,173 +1,115 @@
 import java.util.*;
 
+// =======================================
+// Book My Stay App - UC5
+// Prevent Double Booking using HashSet
+// =======================================
+
 public class BookMyStayApp {
-
-    static Scanner sc = new Scanner(System.in);
-
-    // Centralized inventory
-    static HashMap<String, ArrayList<Room>> roomInventory = new HashMap<>();
 
     public static void main(String[] args) {
 
-        initializeInventory();
+        System.out.println("===== Book My Stay - UC5 Double Booking Prevention =====");
 
-        int choice;
+        RoomInventory inventory = new RoomInventory();
+        BookingManager bookingManager = new BookingManager(inventory);
 
-        do {
-            System.out.println("\n===== BOOK MY STAY APPLICATION =====");
-            System.out.println("1. View All Rooms");
-            System.out.println("2. View Available Rooms");
-            System.out.println("3. Search Rooms By Type");
-            System.out.println("4. Search Available Rooms By Type");
-            System.out.println("5. Check Specific Room Availability");
-            System.out.println("6. Exit");
-            System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
-            sc.nextLine();
+        // Booking Requests
+        bookingManager.addBookingRequest("Rohan", "Single");
+        bookingManager.addBookingRequest("Aryan", "Double");
+        bookingManager.addBookingRequest("Rohan", "Suite");   // Duplicate customer
+        bookingManager.addBookingRequest("Vijay", "Single");
 
-            switch (choice) {
-                case 1:
-                    viewAllRooms();
-                    break;
-                case 2:
-                    viewAvailableRooms();
-                    break;
-                case 3:
-                    searchRoomsByType();
-                    break;
-                case 4:
-                    searchAvailableRoomsByType();
-                    break;
-                case 5:
-                    checkSpecificRoomAvailability();
-                    break;
-                case 6:
-                    System.out.println("Exiting Application...");
-                    break;
-                default:
-                    System.out.println("Invalid choice");
-            }
+        bookingManager.processBookings();
 
-        } while (choice != 6);
+        inventory.displayInventory();
+    }
+}
+
+// =====================================
+// Centralized Room Inventory
+// =====================================
+class RoomInventory {
+
+    private HashMap<String, Integer> availability;
+
+    public RoomInventory() {
+        availability = new HashMap<>();
+        availability.put("Single", 2);
+        availability.put("Double", 1);
+        availability.put("Suite", 1);
     }
 
-    static void initializeInventory() {
-        roomInventory.put("Standard", new ArrayList<>());
-        roomInventory.put("Deluxe", new ArrayList<>());
-        roomInventory.put("Suite", new ArrayList<>());
-
-        roomInventory.get("Standard").add(new Room(101, "Standard", true));
-        roomInventory.get("Standard").add(new Room(102, "Standard", false));
-
-        roomInventory.get("Deluxe").add(new Room(201, "Deluxe", true));
-        roomInventory.get("Deluxe").add(new Room(202, "Deluxe", true));
-
-        roomInventory.get("Suite").add(new Room(301, "Suite", false));
-        roomInventory.get("Suite").add(new Room(302, "Suite", true));
-    }
-
-    static void viewAllRooms() {
-        System.out.println("\n--- All Rooms ---");
-        for (String type : roomInventory.keySet()) {
-            System.out.println("\nRoom Type: " + type);
-            for (Room room : roomInventory.get(type)) {
-                System.out.println(room);
-            }
+    public boolean bookRoom(String type) {
+        if (availability.getOrDefault(type, 0) > 0) {
+            availability.put(type, availability.get(type) - 1);
+            return true;
         }
+        return false;
     }
 
-    static void viewAvailableRooms() {
-        System.out.println("\n--- Available Rooms ---");
-        for (String type : roomInventory.keySet()) {
-            boolean found = false;
-            for (Room room : roomInventory.get(type)) {
-                if (room.available) {
-                    if (!found) {
-                        System.out.println("\nRoom Type: " + type);
-                        found = true;
-                    }
-                    System.out.println(room);
-                }
-            }
-        }
-    }
-
-    static void searchRoomsByType() {
-        System.out.print("Enter room type (Standard / Deluxe / Suite): ");
-        String type = sc.nextLine();
-
-        if (roomInventory.containsKey(type)) {
-            System.out.println("\n--- Rooms in " + type + " Category ---");
-            for (Room room : roomInventory.get(type)) {
-                System.out.println(room);
-            }
-        } else {
-            System.out.println("Invalid room type");
-        }
-    }
-
-    static void searchAvailableRoomsByType() {
-        System.out.print("Enter room type (Standard / Deluxe / Suite): ");
-        String type = sc.nextLine();
-
-        if (roomInventory.containsKey(type)) {
-            boolean found = false;
-            System.out.println("\n--- Available " + type + " Rooms ---");
-
-            for (Room room : roomInventory.get(type)) {
-                if (room.available) {
-                    System.out.println(room);
-                    found = true;
-                }
-            }
-
-            if (!found) {
-                System.out.println("No available rooms found in this category.");
-            }
-        } else {
-            System.out.println("Invalid room type");
-        }
-    }
-
-    static void checkSpecificRoomAvailability() {
-        System.out.print("Enter room number to check: ");
-        int roomNumber = sc.nextInt();
-
-        boolean found = false;
-
-        for (String type : roomInventory.keySet()) {
-            for (Room room : roomInventory.get(type)) {
-                if (room.roomNumber == roomNumber) {
-                    found = true;
-                    if (room.available) {
-                        System.out.println("Room " + roomNumber + " is available.");
-                    } else {
-                        System.out.println("Room " + roomNumber + " is not available.");
-                    }
-                }
-            }
-        }
-
-        if (!found) {
-            System.out.println("Room not found.");
+    public void displayInventory() {
+        System.out.println("\nUpdated Room Availability:");
+        for (String type : availability.keySet()) {
+            System.out.println(type + " Rooms Left: " + availability.get(type));
         }
     }
 }
 
-class Room {
-    int roomNumber;
-    String roomType;
-    boolean available;
+// =====================================
+// Booking Manager with HashSet
+// =====================================
+class BookingManager {
 
-    Room(int roomNumber, String roomType, boolean available) {
-        this.roomNumber = roomNumber;
-        this.roomType = roomType;
-        this.available = available;
+    private Queue<BookingRequest> requestQueue;
+    private RoomInventory inventory;
+    private Set<String> confirmedCustomers;   // NEW
+
+    public BookingManager(RoomInventory inventory) {
+        this.inventory = inventory;
+        requestQueue = new LinkedList<>();
+        confirmedCustomers = new HashSet<>();
     }
 
-    public String toString() {
-        return "Room Number: " + roomNumber +
-                " | Type: " + roomType +
-                " | Available: " + available;
+    public void addBookingRequest(String customerName, String roomType) {
+        requestQueue.add(new BookingRequest(customerName, roomType));
+        System.out.println("Booking request added for " + customerName);
+    }
+
+    public void processBookings() {
+
+        System.out.println("\nProcessing Bookings (FIFO Order):");
+
+        while (!requestQueue.isEmpty()) {
+
+            BookingRequest request = requestQueue.poll();
+
+            // Check duplicate booking
+            if (confirmedCustomers.contains(request.customerName)) {
+                System.out.println("Booking rejected for " + request.customerName + " (Duplicate Booking)");
+                continue;
+            }
+
+            if (inventory.bookRoom(request.roomType)) {
+                confirmedCustomers.add(request.customerName);
+                System.out.println("Booking confirmed for " + request.customerName);
+            } else {
+                System.out.println("Booking failed for " + request.customerName + " (No rooms available)");
+            }
+        }
+    }
+}
+
+// =====================================
+// Booking Request Model
+// =====================================
+class BookingRequest {
+
+    String customerName;
+    String roomType;
+
+    public BookingRequest(String customerName, String roomType) {
+        this.customerName = customerName;
+        this.roomType = roomType;
     }
 }
