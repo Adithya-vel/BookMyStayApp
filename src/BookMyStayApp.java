@@ -4,7 +4,7 @@ public class BookMyStayApp {
 
     public static void main(String[] args) {
 
-        System.out.println("===== Book My Stay - UC9 Error Handling =====");
+        System.out.println("===== Book My Stay - UC8 Booking History =====");
 
         RoomInventory inventory = new RoomInventory();
         BookingManager manager = new BookingManager(inventory);
@@ -12,12 +12,13 @@ public class BookMyStayApp {
         manager.addBookingRequest("Rohan", "Single");
         manager.addBookingRequest("Aryan", "Double");
         manager.addBookingRequest("Kiran", "Suite");
-        manager.addBookingRequest("Vijay", "Luxury"); // invalid type
 
         manager.processBookings();
 
         inventory.displayInventory();
+
         manager.displayServices();
+
         manager.displayBookingHistory();
     }
 }
@@ -36,13 +37,9 @@ class RoomInventory {
         availability.put("Suite", 1);
     }
 
-    public boolean bookRoom(String type) throws Exception {
+    public boolean bookRoom(String type) {
 
-        if (!availability.containsKey(type)) {
-            throw new Exception("Invalid Room Type: " + type);
-        }
-
-        if (availability.get(type) > 0) {
+        if (availability.getOrDefault(type, 0) > 0) {
 
             availability.put(type, availability.get(type) - 1);
             return true;
@@ -72,6 +69,7 @@ class BookingManager {
     private HashMap<String, Set<String>> roomTypeMap;
     private HashMap<String, List<String>> roomServices;
 
+    // UC8 Booking History
     private List<String> bookingHistory;
 
     private int roomCounter = 100;
@@ -84,16 +82,11 @@ class BookingManager {
         allocatedRoomIds = new HashSet<>();
         roomTypeMap = new HashMap<>();
         roomServices = new HashMap<>();
+
         bookingHistory = new ArrayList<>();
     }
 
     public void addBookingRequest(String name, String roomType) {
-
-        if (name == null || name.isEmpty()) {
-
-            System.out.println("Invalid customer name.");
-            return;
-        }
 
         queue.add(new BookingRequest(name, roomType));
 
@@ -108,36 +101,29 @@ class BookingManager {
 
             BookingRequest request = queue.poll();
 
-            try {
+            if (inventory.bookRoom(request.roomType)) {
 
-                if (inventory.bookRoom(request.roomType)) {
+                String roomId = generateRoomId(request.roomType);
 
-                    String roomId = generateRoomId(request.roomType);
+                allocatedRoomIds.add(roomId);
 
-                    allocatedRoomIds.add(roomId);
+                roomTypeMap.putIfAbsent(request.roomType, new HashSet<>());
+                roomTypeMap.get(request.roomType).add(roomId);
 
-                    roomTypeMap.putIfAbsent(request.roomType, new HashSet<>());
-                    roomTypeMap.get(request.roomType).add(roomId);
+                addDefaultServices(roomId);
 
-                    addDefaultServices(roomId);
+                String record = request.customerName + " -> " + roomId;
 
-                    String record = request.customerName + " -> " + roomId;
-                    bookingHistory.add(record);
+                bookingHistory.add(record);
 
-                    System.out.println("Reservation confirmed for "
-                            + request.customerName +
-                            " | Room ID: " + roomId);
-                }
+                System.out.println("Reservation confirmed for "
+                        + request.customerName +
+                        " | Room ID: " + roomId);
+            }
 
-                else {
+            else {
 
-                    System.out.println("No rooms available for " + request.customerName);
-                }
-
-            } catch (Exception e) {
-
-                System.out.println("Error processing booking for "
-                        + request.customerName + ": " + e.getMessage());
+                System.out.println("No rooms available for " + request.customerName);
             }
         }
     }
@@ -146,10 +132,10 @@ class BookingManager {
 
         roomCounter++;
 
-        return type.substring(0, 1).toUpperCase() + roomCounter;
+        return type.substring(0,1).toUpperCase() + roomCounter;
     }
 
-    // ================= SERVICES =================
+    // ================= UC7 SERVICES =================
     private void addDefaultServices(String roomId) {
 
         List<String> services = new ArrayList<>();
@@ -170,7 +156,7 @@ class BookingManager {
         }
     }
 
-    // ================= BOOKING HISTORY =================
+    // ================= UC8 BOOKING HISTORY =================
     public void displayBookingHistory() {
 
         System.out.println("\nBooking History:");
