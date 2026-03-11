@@ -8,7 +8,6 @@ public class BookMyStayApp {
 
         System.out.println("=================================");
         System.out.println("      BOOK MY STAY APPLICATION   ");
-        System.out.println("   Hotel Booking Management App  ");
         System.out.println("=================================");
 
         int choice;
@@ -27,15 +26,15 @@ public class BookMyStayApp {
             switch (choice) {
 
                 case 1:
-                    System.out.println("Room viewing feature will be implemented in UC2.");
+                    System.out.println("Rooms will be implemented in UC2");
                     break;
 
                 case 2:
-                    System.out.println("Room search feature will be implemented in UC4.");
+                    System.out.println("Search will be implemented in UC4");
                     break;
 
                 case 3:
-                    System.out.println("Booking request feature will be implemented in UC5.");
+                    System.out.println("Booking Request will be implemented in UC5");
                     break;
 
                 case 4:
@@ -43,7 +42,7 @@ public class BookMyStayApp {
                     break;
 
                 default:
-                    System.out.println("Invalid choice. Try again.");
+                    System.out.println("Invalid choice.");
             }
 
         } while (choice != 4);
